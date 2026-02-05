@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi XII-J Kesehatan 2</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  --blue:#0b5ed7;
+  --orange:#f59e0b;
+  --bg:#f4f7fb;
+}
+*{box-sizing:border-box;font-family:Inter}
+body{
+  margin:0;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(0,0,0,0.02),
+      rgba(0,0,0,0.02) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    var(--bg);
+}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,var(--blue),#084298);
+  color:white;padding:20px;
+}
+.header-grid{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:15px;
+  align-items:center;
+}
+/* ===== LOGO ===== */
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* jarak antar logo */
+}
+
+.logo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: white;
+    padding: 6px; /* ruang napas */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* logo masuk utuh, TIDAK kepotong */
+    display: block;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:22px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+.card-title{
+  font-weight:700;
+  margin-bottom:12px;
+  border-left:5px solid var(--orange);
+  padding-left:10px;
+}
+
+/* INPUT */
+.absensi-box{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.absensi-box .full{grid-column:1/-1}
+
+.input-icon{position:relative}
+.input-icon i{
+  position:absolute;
+  left:10px;top:50%;
+  transform:translateY(-50%);
+  color:#888;
+}
+input,select{
+  width:100%;
+  padding:10px 12px 10px 32px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+/* STATUS */
+.status-picker{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.status-btn{
+  flex:1;
+  min-width:120px;
+  padding:14px;
+  border-radius:14px;
+  border:2px dashed #e5e7eb;
+  background:#f9fafb;
+  font-weight:600;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:.25s;
+}
+.status-btn.active{
+  color:white;
+  border-style:solid;
+}
+.P.active{background:#22c55e}
+.H.active{background:#eab308}
+.S.active{background:#38bdf8}
+.L.active{background:#ef4444}
+
+/* BUTTON */
+.action-bar{
+  display:flex;
+  justify-content:flex-end;
+  gap:12px;
+}
+.btn-main,.btn-reset{
+  border:none;border-radius:12px;
+  padding:10px 16px;
+  font-weight:600;cursor:pointer;
+}
+.btn-main{background:linear-gradient(135deg,var(--blue),#084298);color:white}
+.btn-reset{background:#6b7280;color:white}
+
+/* SUMMARY */
+.summary{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.summary div{
+  flex:1;
+  background:#f9fafb;
+  border-radius:12px;
+  padding:10px;
+  text-align:center;
+}
+
+/* CHART */
+.chart-wrap{
+  max-width:420px;
+  height:260px;
+  margin:20px auto 0;
+}
+.chart-wrap canvas{
+  width:100%!important;
+  height:100%!important;
+}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th,td{
+  padding:10px;
+  border-bottom:1px solid #eee;
+  text-align:center;
+}
+th{background:#eef2ff}
+.badge{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+}
+.P{background:#dcfce7;color:#166534}
+.H{background:#fef9c3;color:#854d0e}
+.S{background:#e0f2fe;color:#075985}
+.L{background:#fee2e2;color:#991b1b}
+
+/* LANDSCAPE HP */
+@media(max-width:768px) and (orientation:landscape){
+  .container{padding:15px}
+  .chart-wrap{max-width:520px;height:220px}
+}
+td.pesan-motivasi {
+  white-space: normal;      /* boleh turun baris */
+  word-break: break-word;   /* aman kalau kalimat panjang */
+  text-align: left;         /* lebih enak dibaca */
+  max-width: 300px;         /* opsional, biar ga kepanjangan */
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-grid">
+    <div class="logo-container">
+  <img src="C:\Users\User\OneDrive\Desktop\AFIFAH LATHIFAH DARWIS lat1.html\logo sma 1.png.png" alt="Logo Sekolah" class="logo">
+  <img src="C:\Users\User\OneDrive\Desktop\AFIFAH LATHIFAH DARWIS lat1.html\logo kelas.png.png" alt="Logo Kedua" class="logo">
+</div>
+
+    <div>
+      <h2>SMA NEGERI 1 TARAKAN</h2>
+      <p>Sistem Absensi Kelas XII-J Kesehatan 2</p>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<div class="card">
+<div class="card-title">📋 Input Absensi</div>
+
+<div class="absensi-box">
+  <div class="input-icon">
+    <i class="fa fa-calendar"></i>
+    <input type="date" id="tanggal">
+  </div>
+
+  <div class="input-icon">
+    <i class="fa fa-user"></i>
+    <select id="siswa">
+      <option value="all">Semua Siswa</option>
+    </select>
+  </div>
+
+<div class="input-icon">
+  <i class="fa fa-book"></i>
+  <select id="mapel">
+    <option value="">Jam Pelajaran ke-berapa</option>
+    <option value="1">ke-1</option>
+    <option value="2">ke-2</option>
+    <option value="3">ke-3</option>
+    <option value="4">ke-4</option>
+    <option value="5">ke-5</option>
+    <option value="1-5">ke 1-5</option>
+    <option value="1-2">ke 1-2</option>
+  </select>
+</div>
+
+
+  <div class="full">
+    <strong>Pilih Status Kehadiran</strong>
+    <div class="status-picker">
+  <div class="status-btn P" onclick="pilihStatus(this,'P')">💪 Hadir</div>
+  <div class="status-btn H" onclick="pilihStatus(this,'H')">📝 Izin </div>
+  <div class="status-btn S" onclick="pilihStatus(this,'S')">🤒 Sakit</div>
+  <div class="status-btn L" onclick="pilihStatus(this,'L')">✖ Alpa </div>
+</div>
+
+  </div>
+
+  <div class="full action-bar">
+    <button class="btn-main" onclick="simpan()">💾 Simpan</button>
+    <button class="btn-reset" onclick="resetForm()">♻ Reset</button>
+  </div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">📊 Ringkasan Kehadiran</div>
+
+<div class="summary">
+  <div><strong id="pCount">0</strong><br>Hadir</div>
+<div><strong id="hCount">0</strong><br>Izin</div>
+<div><strong id="sCount">0</strong><br>Sakit</div>
+<div><strong id="lCount">0</strong><br>Alpa</div>
+
+</div>
+
+<div style="text-align:right;margin-top:12px">
+  <button class="btn-main" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+</div>
+
+<div class="chart-wrap">
+  <canvas id="chart"></canvas>
+</div>
+</div>
+
+<div class="card">
+<div class="card-title">📑 Data Absensi</div>
+<table>
+<thead>
+<tr>
+  <th>Tanggal</th>
+  <th>NIS</th>
+  <th>Nama</th>
+  <th>Mapel</th>
+  <th>Kehadiran</th>
+  <th>Pesan Motivasi</th>
+  <th>Aksi</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+const siswaList=[["15327","Adhella Deswinta Shintya"],["15147","Adinda Naurah Melchica Yanri"],["15328","Afifah Latifah Darwis"],["15184","Alin Rayhannun"],["15186","Amelia Zahra"],["15116","Andini Agstisa Syabila"],["15332","Anggun Triyanti"],["15080","Asah Armitha"],["15442","Asvia Amanda"],["15934","Citra Lestari"],["15119","Dahnyar"],["15154","Devina Sofia Nabila"],["15120","Fadilah Masita"],["15194","Fadzillah Nur Fadiyah"],["15159","Gendhis Aulia Nur Anfin"],["15088","Humaira Zahra"],["15931","Louis Regnat Bremanna Situmorang"],["15200","Marhaeni San"],["15092","Mawar Padilah"],["15347","Muh Zacky Dhiwiantsyach"],["15093","Muhammad Abrar Ibnu Riady"],["15455","Muhammad Ismail"],["15351","Muhammad Sulthan Alfaruq"],["15457","Nadhiefa Azhiera Putri Fausan"],["15475","Nailah Febrianti"],["15461","Nazwah Aprilia"],["15170","Nisya Andrea Putri"],["15100","Nurhikma Awalla"],["15361","Rheisyanta Vidya Ramadhini"],["15463","Rista"],["15382","Rus Sampama"],["15144","Riska Nanda Rifany"],["15464","Rizky Anisyam"],["15106","Setyawati"],["15182","Sifah Sry Aulya Zahra"],["15216","Siti Nailah Mahyuddin"],["15146","Vikas Maulana Maldini"]];
+
+const tbody = document.getElementById("tbody");
+const tanggal = document.getElementById("tanggal");
+const siswa = document.getElementById("siswa");
+const mapel = document.getElementById("mapel");
+const pCount = document.getElementById("pCount");
+const hCount = document.getElementById("hCount");
+const sCount = document.getElementById("sCount");
+const lCount = document.getElementById("lCount");
+
+let statusDipilih = "";
+let data = JSON.parse(localStorage.getItem("absensi") || "[]");
+
+/* ISI DROPDOWN SISWA */
+siswaList.forEach(s=>{
+  const opt = document.createElement("option");
+  opt.value = s[0];
+  opt.textContent = `${s[0]} - ${s[1]}`;
+  siswa.appendChild(opt);
+});
+
+/* STATUS */
+function pilihStatus(el,s){
+  statusDipilih = s;
+  document.querySelectorAll(".status-btn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+}
+
+/* PESAN */
+function pesanMotivasi(s){
+  if(s==="P") return "Terima kasih sudah hadir hari ini. Konsistensi adalah kunci kesuksesan 👏";
+  if(s==="H") return "Izin tercatat dengan baik. Tetap jaga tanggung jawab dan semangat belajar ✍";
+  if(s==="S") return "Kesehatan adalah prioritas. Semoga lekas pulih dan bisa beraktivitas kembali 🤍";
+  return "Kehadiran sangat berarti. Mari tingkatkan disiplin dan komitmen ke depannya 💪";
+}
+
+/* SIMPAN */
+function simpan(){
+  if(!tanggal.value || !mapel.value || !statusDipilih){
+    alert("Lengkapi data!");
+    return;
+  }
+
+  const f = siswaList.find(x=>x[0]===siswa.value);
+  data.push({
+    t: tanggal.value,
+    x: f[0],
+    n: f[1],
+    m: mapel.value,
+    s: statusDipilih,
+    p: pesanMotivasi(statusDipilih)
+  });
+
+  localStorage.setItem("absensi", JSON.stringify(data));
+  render();
+  chartUpdate();
+}
+
+/* TABEL */
+function render(){
+  tbody.innerHTML = "";
+  data.forEach((d,i)=>{
+    let statusText = "";
+    if(d.s==="P") statusText = "🟢 Hadir";
+    if(d.s==="H") statusText = "📝 Izin";
+    if(d.s==="S") statusText = "🤒 Sakit";
+    if(d.s==="L") statusText = "🔴 Alpa";
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${d.t}</td>
+        <td>${d.x}</td>
+        <td>${d.n}</td>
+        <td>Jam ke-${d.m}</td>
+        <td><span class="badge ${d.s}">${statusText}</span></td>
+        <td class="pesan-motivasi">${d.p}</td>
+        <td><button onclick="hapus(${i})">🗑</button></td>
+      </tr>
+    `;
+  });
+}
+
+function hapus(i){
+  data.splice(i,1);
+  localStorage.setItem("absensi",JSON.stringify(data));
+  render();
+  chartUpdate();
+}
+
+/* GRAFIK */
+let chart;
+function chartUpdate(){
+  const p=data.filter(d=>d.s==="P").length;
+  const h=data.filter(d=>d.s==="H").length;
+  const s=data.filter(d=>d.s==="S").length;
+  const l=data.filter(d=>d.s==="L").length;
+
+  pCount.textContent=p;
+  hCount.textContent=h;
+  sCount.textContent=s;
+  lCount.textContent=l;
+
+  if(chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"),{
+  type:"pie",
+  data:{
+    labels:["Hadir","Izin","Sakit","Alpa"],
+    datasets:[{
+      data:[p,h,s,l],
+      backgroundColor:["#22c55e","#eab308","#38bdf8","#ef4444"]
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{
+        position:"bottom",
+        align:"center",
+        labels:{
+          boxWidth:14,
+          boxHeight:14,
+          padding:16,
+          font:{
+            size:12,
+            weight:"600"
+          }
+        }
+      }
+    }
+  }
+});
+
+}
+render();
+chartUpdate();
+/* RESET FORM */
+function resetForm(){
+  tanggal.value = "";
+  siswa.value = "all";
+  mapel.value = "";
+  statusDipilih = "";
+
+  document.querySelectorAll(".status-btn")
+    .forEach(b => b.classList.remove("active"));
+}
+
+/* FULLSCREEN */
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen();
+  }else{
+    document.exitFullscreen();
+  }
+}
+</script>
+
+</body>
+</html>
+
+<p><strong>Nama	 : Afifah Lathifah Darwis</strong></p>
+<p><strong>Kelas : XII-J Kesehatan 2</strong></p>
+
+
